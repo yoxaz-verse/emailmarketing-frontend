@@ -217,6 +217,31 @@ export default function DynamicTable({
   const selectedCount = selectedIds.size;
   const allSelected = selectionEnabled && selectableIds.length > 0 && selectedCount === selectableIds.length;
   const partiallySelected = selectionEnabled && selectedCount > 0 && selectedCount < selectableIds.length;
+  const campaignLeadSummary = useMemo(() => {
+    if (table !== 'campaign_leads') return null;
+
+    const statuses = new Map<string, number>();
+    const campaigns = new Set<string>();
+    let assigned = 0;
+
+    for (const row of data) {
+      if (row?.campaign_id) {
+        assigned += 1;
+        campaigns.add(String(row.campaign_id));
+      }
+      const status = String(row?.status || 'unassigned').toLowerCase();
+      statuses.set(status, (statuses.get(status) ?? 0) + 1);
+    }
+
+    return {
+      assigned,
+      campaigns: campaigns.size,
+      queued: statuses.get('queued') ?? 0,
+      active: Array.from(statuses.entries())
+        .filter(([status]) => !['queued', 'completed', 'failed', 'unassigned'].includes(status))
+        .reduce((sum, [, count]) => sum + count, 0),
+    };
+  }, [data, table]);
 
   const headerCheckboxRef = useRef<HTMLInputElement | null>(null);
   useEffect(() => {
@@ -541,6 +566,23 @@ export default function DynamicTable({
         </div>
       </div>
 
+      {campaignLeadSummary && (
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Campaign lead overview">
+          {[
+            { label: 'Assigned on this page', value: campaignLeadSummary.assigned, detail: `${campaignLeadSummary.campaigns} active campaign${campaignLeadSummary.campaigns === 1 ? '' : 's'}` },
+            { label: 'Queued', value: campaignLeadSummary.queued, detail: 'Ready for the next campaign step' },
+            { label: 'In progress', value: campaignLeadSummary.active, detail: 'Currently moving through a sequence' },
+            { label: 'Total campaign leads', value: totalRecords, detail: 'Across the current workspace' },
+          ].map((metric) => (
+            <div key={metric.label} className="rounded-2xl border border-border/60 bg-card/70 p-4 shadow-sm">
+              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">{metric.label}</p>
+              <p className="mt-2 text-2xl font-black tracking-tight text-foreground">{metric.value}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{metric.detail}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Table Container Redesign */}
       <div className="rounded-3xl bg-transparent overflow-hidden transition-all duration-500">
         <div className="overflow-x-auto min-h-[400px] custom-scrollbar">
@@ -625,7 +667,9 @@ export default function DynamicTable({
                         <TableCell key={f.key} className="py-3 px-4">
                           <span className={cn(
                             "text-sm font-medium text-foreground",
-                            f.key === 'name' || f.key === 'title' ? "font-semibold" : ""
+                            f.key === 'name' || f.key === 'title' || (table === 'campaign_leads' && f.key === 'campaign_id') ? "font-semibold" : "",
+                            table === 'campaign_leads' && f.key === 'current_step' && "inline-flex min-w-8 items-center justify-center rounded-full bg-primary/10 px-2.5 py-1 text-xs font-black text-primary",
+                            table === 'campaign_leads' && f.key === 'status' && "inline-flex rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-primary"
                           )}>
                             {truncate(displayValue)}
                           </span>

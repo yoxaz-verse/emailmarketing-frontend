@@ -819,7 +819,7 @@ badge: {
             },
             {
               key: 'current_step',
-              label: 'Current Steps',
+              label: 'Current Step',
               type: 'text',
               inTable: true,
               inForm: true,

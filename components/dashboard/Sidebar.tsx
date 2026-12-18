@@ -39,9 +39,15 @@ const developerItems = [
 const marketingItems = [
     { label: 'Campaigns', href: '/dashboard/campaign', icon: Megaphone },
     { label: 'Replies', href: '/dashboard/campaign/replies', icon: Mail },
-    { label: 'Campaign Lead', href: '/dashboard/campaign_leads', icon: UserPlus },
+];
+
+const leadManagementItems = [
+    { label: 'Campaign Leads', href: '/dashboard/campaign_leads', icon: UserPlus },
     { label: 'Leads', href: '/dashboard/leads', icon: Users },
     { label: 'Bulk Upload', href: '/dashboard/leads/upload', icon: UserPlus },
+];
+
+const campaignSetupItems = [
     { label: 'Sequences', href: '/dashboard/sequences', icon: Repeat },
 ];
 
@@ -100,6 +106,8 @@ const moduleSections: Array<{
     match: 'exact' | 'prefix';
 }> = [
     { module: 'marketing', title: 'Marketing', items: marketingItems, match: 'exact' },
+    { module: 'marketing', title: 'Lead Management', items: leadManagementItems, match: 'exact' },
+    { module: 'marketing', title: 'Campaign Setup', items: campaignSetupItems, match: 'exact' },
     { module: 'newsletter', title: 'Newsletter', items: newsletterItems, match: 'exact' },
     { module: 'social_media', title: 'Social Media', items: socialMediaItems, match: 'exact' },
     { module: 'openflow_ai', title: 'OpenClaw AI', items: openFlowItems, match: 'prefix' },
