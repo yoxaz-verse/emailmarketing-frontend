@@ -8,7 +8,8 @@ import { clientFetch } from '@/lib/client-fetch';
 import { cn } from '@/lib/utils';
 
 type RunnerHealth = {
-  state?: 'healthy' | 'stale' | 'failed' | 'idle';
+  state?: 'healthy' | 'stale' | 'failed' | 'idle' | 'outside_window';
+  schedule_reason?: string | null;
   last_heartbeat_at?: string | null;
   heartbeat_age_seconds?: number | null;
   last_successful_send_at?: string | null;
@@ -402,7 +403,7 @@ export default function CampaignProgress({
     <div className="space-y-6">
       <section className={progressSectionClass}>
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
-          <div><div className="flex items-center gap-2"><Activity className="size-4 text-primary" /><span className="text-xs uppercase tracking-wider text-muted-foreground">Campaign runner</span></div><div className={cn('mt-2 text-xl font-semibold capitalize', runnerState === 'healthy' && 'text-emerald-600 dark:text-emerald-300', ['failed', 'stale'].includes(runnerState) && 'text-rose-600 dark:text-rose-300')}>{liveAvailability.health ? runnerState : 'Unavailable'}</div><p className="mt-1 text-xs text-muted-foreground">{liveRunner?.last_heartbeat_at ? `Last heartbeat ${new Date(liveRunner.last_heartbeat_at).toLocaleString()}` : 'No runner heartbeat recorded.'}</p>{liveRunner?.fatal_error || liveRunner?.claim_reason ? <p className="mt-2 text-xs text-rose-600 dark:text-rose-300">{liveRunner.fatal_error || liveRunner.claim_reason}</p> : null}</div>
+          <div><div className="flex items-center gap-2"><Activity className="size-4 text-primary" /><span className="text-xs uppercase tracking-wider text-muted-foreground">Campaign runner</span></div><div className={cn('mt-2 text-xl font-semibold capitalize', runnerState === 'healthy' && 'text-emerald-600 dark:text-emerald-300', runnerState === 'outside_window' && 'text-amber-600 dark:text-amber-300', ['failed', 'stale'].includes(runnerState) && 'text-rose-600 dark:text-rose-300')}>{liveAvailability.health ? runnerState.replace('_', ' ') : 'Unavailable'}</div><p className="mt-1 text-xs text-muted-foreground">{runnerState === 'outside_window' ? 'Paused until the configured sending window opens.' : liveRunner?.last_heartbeat_at ? `Last heartbeat ${new Date(liveRunner.last_heartbeat_at).toLocaleString()}` : 'Waiting for the first runner heartbeat.'}</p>{liveRunner?.fatal_error || liveRunner?.claim_reason ? <p className="mt-2 text-xs text-rose-600 dark:text-rose-300">{liveRunner.fatal_error || liveRunner.claim_reason}</p> : null}</div>
           <div className="grid grid-cols-4 gap-4 text-center text-xs"><div><span className="text-muted-foreground">Claimed</span><div className="font-semibold">{liveAvailability.health ? metricValue(liveRunner?.claimed_count) : '—'}</div></div><div><span className="text-muted-foreground">Sent</span><div className="font-semibold">{liveAvailability.health ? metricValue(liveRunner?.sent_count) : '—'}</div></div><div><span className="text-muted-foreground">Skipped</span><div className="font-semibold">{liveAvailability.health ? metricValue(liveRunner?.skipped_count) : '—'}</div></div><div><span className="text-muted-foreground">Failed</span><div className="font-semibold">{liveAvailability.health ? metricValue(liveRunner?.failed_count) : '—'}</div></div></div>
         </div>
         <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">{kpis.map(([label, value]) => {
